@@ -1,0 +1,33 @@
+{
+  "checked_on": "2026-12-02",
+  "sources": [
+    {
+      "id": "us-ccpa-weekly-garnishment-cap",
+      "country": "us",
+      "title": "U.S. Department of Labor Fact Sheet #30: The Federal Wage Garnishment Law, Consumer Credit Protection Act's Title III (CCPA)",
+      "source_url": "https://www.dol.gov/agencies/whd/fact-sheets/30-cppa",
+      "checked_on": "2026-12-02"
+    },
+    {
+      "id": "us-regf-call-frequency-cap",
+      "country": "us",
+      "title": "12 CFR 1006.14 - Harassing, oppressive, or abusive conduct (CFPB Regulation F)",
+      "source_url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1006/subpart-B/section-1006.14",
+      "checked_on": "2026-12-02"
+    },
+    {
+      "id": "us-regf-validation-period",
+      "country": "us",
+      "title": "12 CFR 1006.34 - Notice for validation of debts (CFPB Regulation F)",
+      "source_url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1006/subpart-B/section-1006.34",
+      "checked_on": "2026-12-02"
+    },
+    {
+      "id": "us-regf-dispute-cease-collection",
+      "country": "us",
+      "title": "12 CFR 1006.38 - Disputes and requests for original-creditor information (CFPB Regulation F)",
+      "source_url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1006/subpart-B/section-1006.38",
+      "checked_on": "2026-12-02"
+    }
+  ]
+}

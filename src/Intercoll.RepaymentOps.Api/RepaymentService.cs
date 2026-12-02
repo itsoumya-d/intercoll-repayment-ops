@@ -2,6 +2,8 @@ namespace Intercoll.RepaymentOps.Api;
 
 public sealed class RepaymentService
 {
+    private readonly CountryRulePackLoader _loader;
+
     private static readonly Dictionary<PlanFrequency, int> DaysPerInstalment = new()
     {
         [PlanFrequency.Weekly] = 7,
@@ -9,14 +11,22 @@ public sealed class RepaymentService
         [PlanFrequency.Monthly] = 30
     };
 
-    public RepaymentPlan BuildPlan(DebtAccount account, PlanRequest request)
+    public RepaymentService(CountryRulePackLoader? loader = null)
     {
+        _loader = loader ?? new CountryRulePackLoader();
+    }
+
+    public RepaymentPlan BuildPlan(DebtAccount account, PlanRequest request, string country = CountryRulePackLoader.DefaultCountry)
+    {
+        var pack = _loader.Load(country);
         if (account.Balance <= 0) throw new ArgumentException("Balance must be positive.", nameof(account));
-        if (account.Disputed) throw new InvalidOperationException("Cannot plan while the debt is disputed.");
+        var disputeRule = pack.FindRule($"{pack.Country}-dispute-collection-hold") ?? pack.FindRule("us-regf-dispute-cease-collection");
+        var blockOnDispute = disputeRule?.Values.GetProperty("blockPlanOnDispute").GetBoolean() ?? true;
+        if (account.Disputed && blockOnDispute) throw new InvalidOperationException("Cannot plan while the debt is disputed.");
         if (request.Offer <= 0) throw new ArgumentException("Offer must be positive.", nameof(request));
         if (request.StartDate < DateOnly.FromDateTime(DateTime.UtcNow)) throw new ArgumentException("Start date cannot be in the past.", nameof(request));
 
-        var affordable = AffordableAmount(account);
+        var affordable = AffordableAmount(account, country);
         var payment = Math.Min(request.Offer, affordable);
         if (payment <= 0) throw new InvalidOperationException("No affordable repayment available.");
 
@@ -28,22 +38,36 @@ public sealed class RepaymentService
             throw new InvalidOperationException("The plan exceeds the maximum term.");
 
         var final = request.StartDate.AddDays(DaysPerInstalment[request.Frequency] * (instalments - 1));
-        var rationale = $"Affordability cap {affordable:0.00}; offer {request.Offer:0.00}; no fees or interest added.";
+        var rationale = $"[{pack.Country.ToUpperInvariant()}] Affordability cap {affordable:0.00}; offer {request.Offer:0.00}; no fees or interest added.";
         return new RepaymentPlan(account.Id, payment, request.Frequency, instalments, payment * instalments,
             request.StartDate, final, rationale);
     }
 
-    public decimal AffordableAmount(DebtAccount account)
+    public decimal AffordableAmount(DebtAccount account, string country = CountryRulePackLoader.DefaultCountry)
     {
-        if (account.Hardship is HardshipStatus.FinancialHardship or HardshipStatus.Vulnerability)
-            return Math.Max(0, Math.Round((account.WeeklyIncome - account.EssentialSpend) * 0.25m, 2));
+        var pack = _loader.Load(country);
+        var rule = pack.FindRule($"{pack.Country}-affordability-cap")
+            ?? pack.FindRule("us-ccpa-weekly-garnishment-cap")
+            ?? throw new NotSupportedException($"Country pack '{pack.Country}' does not define an affordability rule.");
+
+        var mode = rule.Values.GetProperty("mode").GetString();
         var surplus = Math.Max(0, account.WeeklyIncome - account.EssentialSpend);
-        return Math.Round(surplus * 0.5m, 2);
+
+        return mode switch
+        {
+            "surplus_share" => ComputeSurplusShare(account.Hardship, surplus, rule),
+            "ccpa_weekly" => ComputeCcpaWeeklyCap(surplus, rule),
+            _ => throw new InvalidDataException($"Unsupported affordability mode '{mode}' in pack '{pack.Country}'.")
+        };
     }
 
-    public RepaymentPlan ApplyBreathingSpace(DebtAccount account, DateOnly today, int days = 30)
+    public RepaymentPlan ApplyBreathingSpace(DebtAccount account, DateOnly today, int days = 30, string country = CountryRulePackLoader.DefaultCountry)
     {
-        if (days is < 7 or > 90) throw new ArgumentOutOfRangeException(nameof(days));
+        var pack = _loader.Load(country);
+        var rule = pack.RequireRule($"{pack.Country}-breathing-space-window", "breathing space");
+        var minDays = rule.Values.GetProperty("minDays").GetInt32();
+        var maxDays = rule.Values.GetProperty("maxDays").GetInt32();
+        if (days < minDays || days > maxDays) throw new ArgumentOutOfRangeException(nameof(days));
         var updated = account with { Hardship = HardshipStatus.BreathingSpace };
         var restart = today.AddDays(days);
         return new RepaymentPlan(updated.Id, 0, PlanFrequency.Weekly, 0, account.Balance,
@@ -59,17 +83,46 @@ public sealed class RepaymentService
         return visit with { Notes = visit.Notes.Trim() };
     }
 
-    public AccountSummary Summarise(DebtAccount account, bool activePlan, int daysSinceContact)
+    public AccountSummary Summarise(DebtAccount account, bool activePlan, int daysSinceContact, string country = CountryRulePackLoader.DefaultCountry)
     {
+        var pack = _loader.Load(country);
+        var cooldownRule = pack.FindRule("us-regf-call-frequency-cap");
+        var cooldownDays = cooldownRule?.Values.GetProperty("conversationCooldownDays").GetInt32() ?? 0;
+
         var next = account.Disputed ? "Pause collection; investigate dispute"
             : account.Hardship == HardshipStatus.BreathingSpace ? "No contact until breathing space ends"
             : account.Hardship is HardshipStatus.FinancialHardship or HardshipStatus.Vulnerability ? "Refer to wellbeing team and financial mentor"
+            : cooldownDays > 0 && daysSinceContact < cooldownDays ? $"Hold telephone contact ({cooldownDays}-day post-conversation window)"
             : account.Arrears > 0 ? "Contact customer and review affordability"
             : activePlan ? "Monitor plan"
             : "No plan; invite a repayment conversation";
         return new AccountSummary(account.Id, account.Balance, account.Arrears, account.Hardship, activePlan, daysSinceContact, next);
     }
 
-    public bool IsWriteOffEligible(DebtAccount account, int monthsInHardship, bool committeeApproved) =>
-        committeeApproved && monthsInHardship >= 6 && account.Balance <= 5000 && account.Arrears > 0;
+    public bool IsWriteOffEligible(DebtAccount account, int monthsInHardship, bool committeeApproved, string country = CountryRulePackLoader.DefaultCountry)
+    {
+        var pack = _loader.Load(country);
+        var rule = pack.RequireRule($"{pack.Country}-write-off-threshold", "write-off eligibility");
+        var minMonths = rule.Values.GetProperty("minHardshipMonths").GetInt32();
+        var maxBalance = rule.Values.GetProperty("maxBalance").GetDecimal();
+        return committeeApproved && monthsInHardship >= minMonths && account.Balance <= maxBalance && account.Arrears > 0;
+    }
+
+    private static decimal ComputeSurplusShare(HardshipStatus hardship, decimal surplus, RuleEntry rule)
+    {
+        var share = hardship is HardshipStatus.FinancialHardship or HardshipStatus.Vulnerability
+            ? rule.Values.GetProperty("hardshipSurplusShare").GetDecimal()
+            : rule.Values.GetProperty("standardSurplusShare").GetDecimal();
+        return Math.Max(0, Math.Round(surplus * share, 2));
+    }
+
+    private static decimal ComputeCcpaWeeklyCap(decimal disposableWeekly, RuleEntry rule)
+    {
+        var floor = rule.Values.GetProperty("protectedWeeklyAmount").GetDecimal();
+        var maxShare = rule.Values.GetProperty("maxDisposableShare").GetDecimal();
+        if (disposableWeekly <= floor) return 0m;
+        var capByShare = Math.Round(disposableWeekly * maxShare, 2);
+        var capByFloor = Math.Round(disposableWeekly - floor, 2);
+        return Math.Min(capByShare, capByFloor);
+    }
 }

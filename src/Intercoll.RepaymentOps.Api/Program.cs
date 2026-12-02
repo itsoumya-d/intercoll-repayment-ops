@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     Args = args,
     ContentRootPath = AppContext.BaseDirectory
 });
+builder.Services.AddSingleton<CountryRulePackLoader>();
 builder.Services.AddSingleton<RepaymentService>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 var app = builder.Build();
@@ -22,35 +23,53 @@ var plans = new Dictionary<string, RepaymentPlan>();
 var visits = new List<FieldVisit>();
 var audit = new List<AuditEvent>();
 
-app.MapGet("/api/accounts", (RepaymentService svc) => accounts.Values.Select(a =>
-    svc.Summarise(a, plans.ContainsKey(a.Id), a.Id == "DM-1042" ? 12 : 4)));
-
-app.MapGet("/api/accounts/{id}", (string id) =>
-    accounts.TryGetValue(id, out var account) ? Results.Ok(account) : Results.NotFound());
-
-app.MapPost("/api/accounts/{id}/plan", (string id, PlanRequest request, RepaymentService svc) =>
+app.MapGet("/api/accounts", (string? country, RepaymentService svc) =>
 {
-    if (!accounts.TryGetValue(id, out var account)) return Results.NotFound();
+    var selected = country ?? CountryRulePackLoader.DefaultCountry;
     try
     {
-        var plan = svc.BuildPlan(account, request);
-        plans[id] = plan;
-        audit.Add(new(id, "plan.created", $"{plan.ScheduledPayment:0.00} {plan.Frequency}", DateTimeOffset.UtcNow));
-        return Results.Ok(plan);
+        return Results.Ok(accounts.Values.Select(a =>
+            svc.Summarise(a, plans.ContainsKey(a.Id), a.Id == "DM-1042" ? 12 : 4, selected)));
     }
-    catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+    catch (Exception ex) when (ex is ArgumentException or NotSupportedException or InvalidDataException)
     {
         return Results.BadRequest(new { error = ex.Message });
     }
 });
 
-app.MapPost("/api/accounts/{id}/breathing-space", (string id, int? days, RepaymentService svc) =>
+app.MapGet("/api/accounts/{id}", (string id) =>
+    accounts.TryGetValue(id, out var account) ? Results.Ok(account) : Results.NotFound());
+
+app.MapPost("/api/accounts/{id}/plan", (string id, string? country, PlanRequest request, RepaymentService svc) =>
 {
     if (!accounts.TryGetValue(id, out var account)) return Results.NotFound();
-    var plan = svc.ApplyBreathingSpace(account, DateOnly.FromDateTime(DateTime.UtcNow), days ?? 30);
-    accounts[id] = account with { Hardship = HardshipStatus.BreathingSpace };
-    audit.Add(new(id, "breathing-space.started", plan.Rationale, DateTimeOffset.UtcNow));
-    return Results.Ok(plan);
+    try
+    {
+        var plan = svc.BuildPlan(account, request, country ?? CountryRulePackLoader.DefaultCountry);
+        plans[id] = plan;
+        audit.Add(new(id, "plan.created", $"{plan.ScheduledPayment:0.00} {plan.Frequency}", DateTimeOffset.UtcNow));
+        return Results.Ok(plan);
+    }
+    catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotSupportedException or InvalidDataException)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+});
+
+app.MapPost("/api/accounts/{id}/breathing-space", (string id, int? days, string? country, RepaymentService svc) =>
+{
+    if (!accounts.TryGetValue(id, out var account)) return Results.NotFound();
+    try
+    {
+        var plan = svc.ApplyBreathingSpace(account, DateOnly.FromDateTime(DateTime.UtcNow), days ?? 30, country ?? CountryRulePackLoader.DefaultCountry);
+        accounts[id] = account with { Hardship = HardshipStatus.BreathingSpace };
+        audit.Add(new(id, "breathing-space.started", plan.Rationale, DateTimeOffset.UtcNow));
+        return Results.Ok(plan);
+    }
+    catch (Exception ex) when (ex is ArgumentException or NotSupportedException or InvalidDataException)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
 });
 
 app.MapPost("/api/visits", (FieldVisit visit, RepaymentService svc) =>
