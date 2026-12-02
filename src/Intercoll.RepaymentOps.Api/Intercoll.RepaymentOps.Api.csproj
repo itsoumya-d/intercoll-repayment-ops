@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Update="wwwroot/**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\packs\**" CopyToOutputDirectory="PreserveNewest" Link="packs\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -56,3 +56,28 @@ Console.WriteLine($"Approved: {result.Approved}, Discount: {result.DiscountPerce
 - In-memory domain calculation engine; does not directly execute banking payment transactions or automated credit bureau updates.
 - Hardship concessions greater than 60% require escalated manual board approval.
 
+## Country Rule Packs
+
+Rules are stored as versioned JSON packs under `packs/<country>/rules.json` and pinned in `sources.lock.json` (`rules as of 2026-12-02`). New Zealand (`nz`) remains the default when `country` is omitted; passing an unknown or unsupported country code fails with an explicit error instead of falling back silently.
+
+| Country | Code | Currency | Rules covered |
+|---|---|---|---|
+| New Zealand | `nz` | NZD | Surplus affordability shares, breathing-space bounds, committee write-off caps, dispute pause |
+| United States | `us` | USD | Federal CCPA Title III weekly disposable-earnings cap (`25%` / `30 x $7.25`), CFPB Regulation F 7-day call cooldown, 30-day validation period, dispute collection pause |
+
+### Runnable Example (`us`)
+
+```csharp
+var svc = new RepaymentService();
+var usAccount = new DebtAccount("US-1", "Example", 2400m, 200m, 368m, 0m, HardshipStatus.None);
+var weeklyCap = svc.AffordableAmount(usAccount, country: "us"); // 92.00
+var summary = svc.Summarise(usAccount, activePlan: false, daysSinceContact: 4, country: "us");
+```
+
+### Not covered yet
+
+- U.S. state-level wage garnishment exemptions stricter than federal CCPA limits (e.g., Texas, Pennsylvania, New York, California).
+- Federal statutory "breathing space" moratoria or standardized hardship committee write-off dollar thresholds (omitted from `packs/us/rules.json`; calling `ApplyBreathingSpace` or `IsWriteOffEligible` with `country: "us"` throws `NotSupportedException`).
+
+Not legal or tax advice - check the official source.
+

@@ -1,0 +1,51 @@
+{
+  "country": "us",
+  "currency": "USD",
+  "rules": [
+    {
+      "id": "us-ccpa-weekly-garnishment-cap",
+      "decides": "Federal CCPA Title III maximum weekly cap for ordinary consumer debt from disposable earnings",
+      "values": {
+        "mode": "ccpa_weekly",
+        "federalMinimumWageHourly": 7.25,
+        "protectedWeeklyMultiple": 30,
+        "protectedWeeklyAmount": 217.5,
+        "maxDisposableShare": 0.25,
+        "twentyFivePercentThreshold": 290.0
+      },
+      "source_url": "https://www.dol.gov/agencies/whd/fact-sheets/30-cppa",
+      "checked_on": "2026-12-02"
+    },
+    {
+      "id": "us-regf-call-frequency-cap",
+      "decides": "CFPB Regulation F telephone call frequency cap and post-conversation waiting window per debt",
+      "values": {
+        "maxCallsPerSevenDays": 7,
+        "callWindowDays": 7,
+        "conversationCooldownDays": 7
+      },
+      "source_url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1006/subpart-B/section-1006.14",
+      "checked_on": "2026-12-02"
+    },
+    {
+      "id": "us-regf-validation-period",
+      "decides": "CFPB Regulation F initial written validation notice timing and 30-day validation period",
+      "values": {
+        "initialNoticeMaxDays": 5,
+        "validationPeriodDays": 30
+      },
+      "source_url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1006/subpart-B/section-1006.34",
+      "checked_on": "2026-12-02"
+    },
+    {
+      "id": "us-regf-dispute-cease-collection",
+      "decides": "CFPB Regulation F obligation to cease collection of disputed debt prior to verification",
+      "values": {
+        "pauseCollectionOnDispute": true,
+        "blockPlanOnDispute": true
+      },
+      "source_url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1006/subpart-B/section-1006.38",
+      "checked_on": "2026-12-02"
+    }
+  ]
+}
