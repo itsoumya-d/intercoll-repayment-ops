@@ -61,6 +61,24 @@ public sealed class RepaymentService
         };
     }
 
+    public UnsecuredDebtCapResult EvaluateUnsecuredDebtCap(DebtAccount account, string country = CountryRulePackLoader.DefaultCountry)
+    {
+        var pack = _loader.Load(country);
+        var rule = pack.RequireRule($"{pack.Country}-unsecured-debt-cap", "unsecured debt cap evaluation");
+        var triggerMultiple = rule.Values.GetProperty("triggerMultipleOfMonthlyIncome").GetDecimal();
+        var capMultiple = rule.Values.GetProperty("absoluteCapMultipleOfMonthlyIncome").GetDecimal();
+
+        var monthlyIncome = Math.Round(account.WeeklyIncome * 52m / 12m, 2);
+        if (monthlyIncome <= 0)
+            throw new ArgumentException("Weekly income must be positive to evaluate the unsecured debt cap. Next: correct the account income and retry.", nameof(account));
+
+        var multiple = Math.Round(account.Balance / monthlyIncome, 4);
+        var triggerExceeded = account.Balance > triggerMultiple * monthlyIncome;
+        var headroom = Math.Max(0m, capMultiple * monthlyIncome - account.Balance);
+        return new UnsecuredDebtCapResult(
+            account.Id, monthlyIncome, account.Balance, multiple, triggerExceeded, capMultiple, headroom);
+    }
+
     public RepaymentPlan ApplyBreathingSpace(DebtAccount account, DateOnly today, int days = 30, string country = CountryRulePackLoader.DefaultCountry)
     {
         var pack = _loader.Load(country);

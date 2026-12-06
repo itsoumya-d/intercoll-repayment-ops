@@ -1,5 +1,5 @@
 {
-  "checked_on": "2026-12-02",
+  "checked_on": "2026-12-06",
   "sources": [
     {
       "id": "us-ccpa-weekly-garnishment-cap",
@@ -28,6 +28,27 @@
       "title": "12 CFR 1006.38 - Disputes and requests for original-creditor information (CFPB Regulation F)",
       "source_url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1006/subpart-B/section-1006.38",
       "checked_on": "2026-12-02"
+    },
+    {
+      "id": "sg-affordability-cap",
+      "country": "sg",
+      "title": "MAS measures on unsecured debts (framework for SG repayment affordability policy)",
+      "source_url": "https://www.mas.gov.sg/news/media-releases/2017/new-measure-to-help-individuals-manage-unsecured-debts",
+      "checked_on": "2026-12-06"
+    },
+    {
+      "id": "sg-unsecured-debt-cap",
+      "country": "sg",
+      "title": "MAS Credit Limit Management Measure: 6x trigger / 12x absolute cap of monthly income (2017 release, effective 2018-01-01)",
+      "source_url": "https://www.mas.gov.sg/news/media-releases/2017/new-measure-to-help-individuals-manage-unsecured-debts",
+      "checked_on": "2026-12-06"
+    },
+    {
+      "id": "sg-industry-borrowing-limit",
+      "country": "sg",
+      "title": "MAS industry-wide borrowing limit: outstanding unsecured debts exceeding annual income (2017 release)",
+      "source_url": "https://www.mas.gov.sg/news/media-releases/2017/new-measure-to-help-individuals-manage-unsecured-debts",
+      "checked_on": "2026-12-06"
     }
   ]
 }
