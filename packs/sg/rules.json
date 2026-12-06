@@ -1,0 +1,37 @@
+{
+  "country": "sg",
+  "currency": "SGD",
+  "rules": [
+    {
+      "id": "sg-affordability-cap",
+      "decides": "Maximum weekly affordable share of positive income surplus for standard and hardship accounts (repo repayment policy for the SG pack under MAS unsecured-debt measures)",
+      "values": {
+        "mode": "surplus_share",
+        "standardSurplusShare": 0.5,
+        "hardshipSurplusShare": 0.25
+      },
+      "source_url": "https://www.mas.gov.sg/news/media-releases/2017/new-measure-to-help-individuals-manage-unsecured-debts",
+      "checked_on": "2026-12-06"
+    },
+    {
+      "id": "sg-unsecured-debt-cap",
+      "decides": "MAS Credit Limit Management Measure: where outstanding unsecured debts exceed 6x monthly income, financial institutions must not grant increases or new facilities causing total credit limit to exceed 12x monthly income",
+      "values": {
+        "triggerMultipleOfMonthlyIncome": 6,
+        "absoluteCapMultipleOfMonthlyIncome": 12,
+        "effectiveDate": "2018-01-01"
+      },
+      "source_url": "https://www.mas.gov.sg/news/media-releases/2017/new-measure-to-help-individuals-manage-unsecured-debts",
+      "checked_on": "2026-12-06"
+    },
+    {
+      "id": "sg-industry-borrowing-limit",
+      "decides": "Industry-wide borrowing limit: outstanding unsecured debts exceeding annual income (12x monthly income) mark a highly indebted borrower who must not be granted new unsecured credit",
+      "values": {
+        "annualIncomeMultiple": 12
+      },
+      "source_url": "https://www.mas.gov.sg/news/media-releases/2017/new-measure-to-help-individuals-manage-unsecured-debts",
+      "checked_on": "2026-12-06"
+    }
+  ]
+}

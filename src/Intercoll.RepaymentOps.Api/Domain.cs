@@ -48,3 +48,12 @@ public sealed record AccountSummary(
     string NextAction);
 
 public sealed record AuditEvent(string AccountId, string Action, string Detail, DateTimeOffset At);
+
+public sealed record UnsecuredDebtCapResult(
+    string AccountId,
+    decimal MonthlyIncome,
+    decimal OutstandingDebt,
+    decimal MultipleOfMonthlyIncome,
+    bool TriggerExceeded,
+    decimal AbsoluteCapMultiple,
+    decimal HeadroomToAbsoluteCap);

@@ -58,12 +58,13 @@ Console.WriteLine($"Approved: {result.Approved}, Discount: {result.DiscountPerce
 
 ## Country Rule Packs
 
-Rules are stored as versioned JSON packs under `packs/<country>/rules.json` and pinned in `sources.lock.json` (`rules as of 2026-12-02`). New Zealand (`nz`) remains the default when `country` is omitted; passing an unknown or unsupported country code fails with an explicit error instead of falling back silently.
+Rules are stored as versioned JSON packs under `packs/<country>/rules.json` and pinned in `sources.lock.json` (`rules as of 2026-12-06`). New Zealand (`nz`) remains the default when `country` is omitted; passing an unknown or unsupported country code fails with an explicit error instead of falling back silently.
 
 | Country | Code | Currency | Rules covered |
 |---|---|---|---|
 | New Zealand | `nz` | NZD | Surplus affordability shares, breathing-space bounds, committee write-off caps, dispute pause |
 | United States | `us` | USD | Federal CCPA Title III weekly disposable-earnings cap (`25%` / `30 x $7.25`), CFPB Regulation F 7-day call cooldown, 30-day validation period, dispute collection pause |
+| Singapore | `sg` | SGD | MAS Credit Limit Management Measure (6x trigger / 12x cap of monthly income), MAS industry borrowing limit (12x annual income), surplus affordability shares (repo policy, same structure as the NZ pack) |
 
 ### Runnable Example (`us`)
 
@@ -74,8 +75,19 @@ var weeklyCap = svc.AffordableAmount(usAccount, country: "us"); // 92.00
 var summary = svc.Summarise(usAccount, activePlan: false, daysSinceContact: 4, country: "us");
 ```
 
+### Runnable Example (`sg`)
+
+```csharp
+var svc = new RepaymentService();
+var sgAccount = new DebtAccount("SG-1", "Example", 19500m, 0m, 750m, 0m, HardshipStatus.None);
+var cap = svc.EvaluateUnsecuredDebtCap(sgAccount, country: "sg"); // MultipleOfMonthlyIncome 6, TriggerExceeded false, HeadroomToAbsoluteCap 19500
+var affordable = svc.AffordableAmount(sgAccount, country: "sg"); // 375.00 (50% repo-policy share of the 750 weekly surplus)
+```
+
 ### Not covered yet
 
+- Singapore Debt Repayment Scheme (DRS) eligibility, statutory breathing-space moratoria and committee write-off thresholds are not modeled (`packs/sg/rules.json` defines no breathing-space or write-off rules; calling `ApplyBreathingSpace` or `IsWriteOffEligible` with `country: "sg"` throws `NotSupportedException`). The Insolvency Office site did not resolve at verification time, so no DRS figures are pinned.
+- The SG affordability shares (0.5 standard / 0.25 hardship) are this repo's repayment policy values, in the same surplus-share structure as the NZ pack; only the 6x/12x multiples are MAS's stated numbers. `EvaluateUnsecuredDebtCap` reports outstanding debt against those multiples — actual credit-limit headroom needs facility-limit data the account does not carry.
 - U.S. state-level wage garnishment exemptions stricter than federal CCPA limits (e.g., Texas, Pennsylvania, New York, California).
 - Federal statutory "breathing space" moratoria or standardized hardship committee write-off dollar thresholds (omitted from `packs/us/rules.json`; calling `ApplyBreathingSpace` or `IsWriteOffEligible` with `country: "us"` throws `NotSupportedException`).
 
