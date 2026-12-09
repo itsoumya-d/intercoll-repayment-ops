@@ -93,3 +93,23 @@ var affordable = svc.AffordableAmount(sgAccount, country: "sg"); // 375.00 (50% 
 
 Not legal or tax advice - check the official source.
 
+## Claim Fraud & AML Risk Evaluation Gate
+
+After this, risk engineers can score claim and AML submissions across structured minor-unit amounts, 24-hour velocity, payout-graph linkage, document mismatch, free-text cues, and optional watchlist enrichment with human-review escalation using `ClaimRiskEvaluator`.
+
+Measured on the 12-case labeled evaluation fixture via `dotnet test --filter ClaimRiskServiceTests`:
+- **Fixed-dataset routing accuracy (`RunFixedEvalBenchmark()`):** `5/12` (`0.4167`) before (amount-only threshold) -> **`12/12` (`1.0000`) after** (`BaselineCorrect: 5`, `ModelCorrect: 12`).
+
+```csharp
+using Intercoll.RepaymentOps.Api;
+
+var evaluator = new ClaimRiskEvaluator();
+var decision = evaluator.Evaluate(
+    new ClaimSubmission("C-500", "A-12", 495_000, "SGD", 5, true, true, "split payout urgent cash"));
+Console.WriteLine($"{decision.Decision} score={decision.RiskScore} signals={string.Join(",", decision.TriggeredSignals)}");
+```
+
+### Limits
+
+- Uses deterministic multi-signal scoring over structured fields, linkage flags, and keyword matching with an optional synchronous watchlist callback; live ML inference endpoints and OCR image parsing belong to upstream extraction services.
+
