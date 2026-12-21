@@ -1,5 +1,5 @@
 {
-  "checked_on": "2026-12-06",
+  "checked_on": "2026-12-21",
   "sources": [
     {
       "id": "us-ccpa-weekly-garnishment-cap",
@@ -49,6 +49,34 @@
       "title": "MAS industry-wide borrowing limit: outstanding unsecured debts exceeding annual income (2017 release)",
       "source_url": "https://www.mas.gov.sg/news/media-releases/2017/new-measure-to-help-individuals-manage-unsecured-debts",
       "checked_on": "2026-12-06"
+    },
+    {
+      "id": "gb-affordability-cap",
+      "country": "gb",
+      "title": "DWP Direct Earnings Attachment: a guide for employers (Table A standard deduction rates & 60% protected earnings)",
+      "source_url": "https://www.gov.uk/government/publications/direct-earnings-attachment-an-employers-guide/direct-earnings-attachment-a-guide-for-employers",
+      "checked_on": "2026-12-21"
+    },
+    {
+      "id": "gb-breathing-space-window",
+      "country": "gb",
+      "title": "GOV.UK Breathing Space (Debt Respite Scheme) - 60 days standard protection, mental health crisis treatment + 30 days",
+      "source_url": "https://www.gov.uk/options-for-dealing-with-your-debts/breathing-space",
+      "checked_on": "2026-12-21"
+    },
+    {
+      "id": "gb-dispute-collection-hold",
+      "country": "gb",
+      "title": "FCA Handbook CONC 7.14.1R - Disputed debt: duty to suspend recovery steps",
+      "source_url": "https://www.handbook.fca.org.uk/handbook/CONC/7/14.html",
+      "checked_on": "2026-12-21"
+    },
+    {
+      "id": "gb-dro-eligibility",
+      "country": "gb",
+      "title": "GOV.UK Debt Relief Orders - under £50,000 debt, under £75/month spare income, 12-month moratorium",
+      "source_url": "https://www.gov.uk/options-for-dealing-with-your-debts/debt-relief-orders",
+      "checked_on": "2026-12-21"
     }
   ]
 }

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Intercoll.RepaymentOps.Api;
 
 public sealed class RepaymentService
@@ -57,6 +59,7 @@ public sealed class RepaymentService
         {
             "surplus_share" => ComputeSurplusShare(account.Hardship, surplus, rule),
             "ccpa_weekly" => ComputeCcpaWeeklyCap(surplus, rule),
+            "gb_dea_standard_weekly" => ComputeGbDeaWeekly(Math.Max(0, account.WeeklyIncome), rule),
             _ => throw new InvalidDataException($"Unsupported affordability mode '{mode}' in pack '{pack.Country}'.")
         };
     }
@@ -142,5 +145,29 @@ public sealed class RepaymentService
         var capByShare = Math.Round(disposableWeekly * maxShare, 2);
         var capByFloor = Math.Round(disposableWeekly - floor, 2);
         return Math.Min(capByShare, capByFloor);
+    }
+
+    private static decimal ComputeGbDeaWeekly(decimal netWeeklyEarnings, RuleEntry rule)
+    {
+        if (netWeeklyEarnings <= 0m) return 0m;
+
+        var protectedRatio = rule.Values.GetProperty("protectedEarningsRatio").GetDecimal();
+        var maxAllowed = Math.Round(netWeeklyEarnings * (1m - protectedRatio), 2);
+
+        decimal rate = 0m;
+        foreach (var band in rule.Values.GetProperty("weeklyBands").EnumerateArray())
+        {
+            var min = band.GetProperty("minInclusive").GetDecimal();
+            var maxProp = band.GetProperty("maxInclusive");
+            var withinUpper = maxProp.ValueKind == JsonValueKind.Null || netWeeklyEarnings <= maxProp.GetDecimal();
+            if (netWeeklyEarnings >= min && withinUpper)
+            {
+                rate = band.GetProperty("rate").GetDecimal();
+                break;
+            }
+        }
+
+        var raw = Math.Round(netWeeklyEarnings * rate, 2);
+        return Math.Min(raw, maxAllowed);
     }
 }
