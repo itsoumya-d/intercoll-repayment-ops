@@ -1,0 +1,61 @@
+{
+  "country": "gb",
+  "currency": "GBP",
+  "rules": [
+    {
+      "id": "gb-affordability-cap",
+      "decides": "DWP Direct Earnings Attachment (DEA) standard-rate weekly deduction percentage on net earnings and 60% protected earnings floor (England, Scotland, Wales)",
+      "values": {
+        "mode": "gb_dea_standard_weekly",
+        "protectedEarningsRatio": 0.6,
+        "maxDeductionRatio": 0.4,
+        "weeklyBands": [
+          { "minInclusive": 0.0, "maxInclusive": 100.0, "rate": 0.0 },
+          { "minInclusive": 100.01, "maxInclusive": 160.0, "rate": 0.03 },
+          { "minInclusive": 160.01, "maxInclusive": 220.0, "rate": 0.05 },
+          { "minInclusive": 220.01, "maxInclusive": 270.0, "rate": 0.07 },
+          { "minInclusive": 270.01, "maxInclusive": 375.0, "rate": 0.11 },
+          { "minInclusive": 375.01, "maxInclusive": 520.0, "rate": 0.15 },
+          { "minInclusive": 520.01, "maxInclusive": null, "rate": 0.2 }
+        ]
+      },
+      "source_url": "https://www.gov.uk/government/publications/direct-earnings-attachment-an-employers-guide/direct-earnings-attachment-a-guide-for-employers",
+      "checked_on": "2026-12-21"
+    },
+    {
+      "id": "gb-breathing-space-window",
+      "decides": "UK Debt Respite Scheme standard breathing space duration, mental health crisis post-treatment buffer, and repeat cooldown (England and Wales)",
+      "values": {
+        "minDays": 1,
+        "maxDays": 60,
+        "defaultDays": 60,
+        "mentalHealthCrisisPostTreatmentDays": 30,
+        "standardCooldownMonths": 12
+      },
+      "source_url": "https://www.gov.uk/options-for-dealing-with-your-debts/breathing-space",
+      "checked_on": "2026-12-21"
+    },
+    {
+      "id": "gb-dispute-collection-hold",
+      "decides": "FCA CONC 7.14.1R duty to suspend recovery steps when a customer disputes a debt on valid or potentially valid grounds",
+      "values": {
+        "pauseCollectionOnDispute": true,
+        "blockPlanOnDispute": true
+      },
+      "source_url": "https://www.handbook.fca.org.uk/handbook/CONC/7/14.html",
+      "checked_on": "2026-12-21"
+    },
+    {
+      "id": "gb-dro-eligibility",
+      "decides": "Debt Relief Order (DRO) statutory eligibility thresholds and moratorium period (England and Wales)",
+      "values": {
+        "maxDebtGbp": 50000,
+        "maxSpareMonthlyIncomeGbp": 75,
+        "moratoriumMonths": 12,
+        "requiresNoHomeOwnership": true
+      },
+      "source_url": "https://www.gov.uk/options-for-dealing-with-your-debts/debt-relief-orders",
+      "checked_on": "2026-12-21"
+    }
+  ]
+}
