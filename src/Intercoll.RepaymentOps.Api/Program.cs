@@ -7,9 +7,15 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     ContentRootPath = AppContext.BaseDirectory
 });
 builder.Services.AddSingleton<CountryRulePackLoader>();
+builder.Services.AddSingleton<SourceFreshnessWatcher>();
 builder.Services.AddSingleton<RepaymentService>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 var app = builder.Build();
+var startupFreshness = app.Services.GetRequiredService<SourceFreshnessWatcher>().Check();
+foreach (var warning in startupFreshness.Warnings)
+{
+    app.Logger.LogWarning("{FreshnessWarning}", warning);
+}
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
@@ -86,5 +92,7 @@ app.MapPost("/api/visits", (FieldVisit visit, RepaymentService svc) =>
 
 app.MapGet("/api/visits", () => visits);
 app.MapGet("/api/audit", () => audit);
+app.MapGet("/api/freshness", (string? country, string? tz, SourceFreshnessWatcher watcher) =>
+    Results.Ok(watcher.Check(country, tz)));
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.Run();

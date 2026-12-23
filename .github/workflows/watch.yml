@@ -1,0 +1,41 @@
+name: Daily Source Watch
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check official sources
+        run: python3 scripts/watch.py
+
+      - name: Commit watch updates and notify human reviewer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain watch/)" ]; then
+            echo "No source changes detected."
+            exit 0
+          fi
+          CHANGED=$(git status --porcelain watch/ | awk '{print $2}' | tr '\n' ' ')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add watch/
+          git commit -m "chore(watch): record official source changes"
+          git push
+          gh issue create \
+            --title "Source changed: ${CHANGED}" \
+            --body "Daily source watch detected changes under \`watch/\` (${CHANGED}). Please review the diff files and approve any rule update manually. No rule packs were edited automatically."
