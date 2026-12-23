@@ -127,3 +127,18 @@ Console.WriteLine($"{decision.Decision} score={decision.RiskScore} signals={stri
 
 - Uses deterministic multi-signal scoring over structured fields, linkage flags, and keyword matching with an optional synchronous watchlist callback; live ML inference endpoints and OCR image parsing belong to upstream extraction services.
 
+## How it stays current
+
+- **What is watched**: Every official `source_url` pinned in `sources.lock.json` (`us`, `sg`, `gb` regulator pages).
+- **When it runs**: `.github/workflows/watch.yml` runs `python3 scripts/watch.py` once daily at `06:00 UTC` (and on `workflow_dispatch`).
+- **What it writes**: On any normalized text SHA-256 hash change, it writes `watch/<country>/<YYYY-MM-DD>.json` (`url`, `old_hash`, `new_hash`, `changed_lines`), updates `watch/latest.json`, commits only `watch/` changes, and opens a GitHub issue titled `Source changed: <what>`. Unreachable pages are logged to the job summary and retried the next morning so the workflow always exits `0`.
+- **Human approval**: The watcher never edits `packs/*/rules.json` automatically; a human reviews every opened issue before changing any rule.
+- **Runtime warning**: `SourceFreshnessWatcher` reads `RepaymentOps:Country` (default `nz`) and `RepaymentOps:TimeZone` (default `TimeZoneInfo.Local`), loads `watch/latest.json`, logs a startup warning if any rule is older than its newest source change, and exposes `GET /api/freshness`.
+
+```bash
+python3 -m unittest tests/test_watch.py
+dotnet test --filter SourceFreshnessWatcherTests
+```
+
+Measured on the 4-case offline HTML fixture suite (`python3 -m unittest tests/test_watch.py`): `0 / 4` before (`scripts/watch.py` absent) -> `4 / 4` after (`Ran 4 tests` OK). xUnit `SourceFreshnessWatcherTests`: `4 / 4` passed.
+
