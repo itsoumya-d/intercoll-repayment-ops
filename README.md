@@ -142,3 +142,8 @@ dotnet test --filter SourceFreshnessWatcherTests
 
 Measured on the 4-case offline HTML fixture suite (`python3 -m unittest tests/test_watch.py`): `0 / 4` before (`scripts/watch.py` absent) -> `4 / 4` after (`Ran 4 tests` OK). xUnit `SourceFreshnessWatcherTests`: `4 / 4` passed.
 
+## Combined with `HEROS-RL`
+
+`HEROS-RL`'s `integrations/intercoll-repayment-ops/adapter.py` reads this service's public `/health`, `/api/accounts`, and `/api/freshness` endpoints (or exported JSON snapshots) to gate PostgreSQL migration plans against protected account status and rule-pack freshness without copying code between repos.
+Run end to end from `HEROS-RL` (`rows_in = rows_out + rows_rejected` -> `6 = 2 + 4`): `python3 integrations/intercoll-repayment-ops/adapter.py --fixtures integrations/intercoll-repayment-ops/fixtures/batch.json --snapshot integrations/intercoll-repayment-ops/fixtures/repayment_snapshot.json` (or `--base-url http://127.0.0.1:5000`).
+Integration tests live in `HEROS-RL/tests/test_intercoll_repayment_ops_integration.py` (`8 / 8` passing against both snapshot fixtures and a loopback HTTP server).
