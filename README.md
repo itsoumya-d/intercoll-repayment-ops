@@ -147,3 +147,18 @@ Measured on the 4-case offline HTML fixture suite (`python3 -m unittest tests/te
 `HEROS-RL`'s `integrations/intercoll-repayment-ops/adapter.py` reads this service's public `/health`, `/api/accounts`, and `/api/freshness` endpoints (or exported JSON snapshots) to gate PostgreSQL migration plans against protected account status and rule-pack freshness without copying code between repos.
 Run end to end from `HEROS-RL` (`rows_in = rows_out + rows_rejected` -> `6 = 2 + 4`): `python3 integrations/intercoll-repayment-ops/adapter.py --fixtures integrations/intercoll-repayment-ops/fixtures/batch.json --snapshot integrations/intercoll-repayment-ops/fixtures/repayment_snapshot.json` (or `--base-url http://127.0.0.1:5000`).
 Integration tests live in `HEROS-RL/tests/test_intercoll_repayment_ops_integration.py` (`8 / 8` passing against both snapshot fixtures and a loopback HTTP server).
+
+## Billing Ledger & Payout Reconciliation
+
+`BillingReconciliationService` (`src/Intercoll.RepaymentOps.Api/BillingReconciliationService.cs`) turns integer minor-unit billing events (`charge`, `credit`, `refund`, `dispute_hold`, `dispute_release`) into idempotent, balanced double-entry ledger postings with a SHA-256 hash-chained audit trail and payout exception reporting (`REC-SCHEMA-001`, `REC-UNSETTLED-001`, `REC-MISMATCH-001`).
+
+### Runnable Example & Measured Invariant
+
+```bash
+dotnet test --filter BillingReconciliationServiceTests
+```
+
+Measured across 100 seeded billing events (including duplicate idempotency-key replays): **`TotalDebitsMinor == TotalCreditsMinor` (`LedgerBalanced: true`), `0` duplicate postings, tamper check detects 1-cent mutation, `8 / 8` tests passing**.
+
+### Limits
+- In-memory and JSON-file reconciliation engine; does not call external payment gateways or persist postings to PostgreSQL directly.
