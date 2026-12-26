@@ -1,0 +1,39 @@
+{
+  "country": "in",
+  "currency": "INR",
+  "rules": [
+    {
+      "id": "in-affordability-cap",
+      "decides": "Maximum weekly affordable share of positive income surplus for standard (0.5, aligned to RBI 50% monthly repayment obligation ceiling) and hardship accounts (0.25 conservative repo policy)",
+      "values": {
+        "mode": "surplus_share",
+        "standardSurplusShare": 0.5,
+        "hardshipSurplusShare": 0.25
+      },
+      "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12256",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "id": "in-microfinance-household-cap",
+      "decides": "RBI Master Direction clauses 3.1 and 5.1: collateral-free microfinance loan eligibility ceiling (annual household income up to INR 3,00,000) and maximum 50% monthly repayment-to-income ratio",
+      "values": {
+        "annualHouseholdIncomeCapInr": 300000,
+        "maxRepaymentToIncomeRatio": 0.5
+      },
+      "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12256",
+      "checked_on": "2026-12-26"
+    },
+    {
+      "id": "in-recovery-call-hours",
+      "decides": "RBI/2022-23/108 recovery agent contact hours: regulated entities and recovery agents must not call borrowers before 8:00 a.m. or after 7:00 p.m. IST for recovery of overdue loans",
+      "values": {
+        "earliestHourLocal": 8,
+        "latestHourLocal": 19,
+        "timezone": "Asia/Kolkata",
+        "noAnonymousOrThreateningCalls": true
+      },
+      "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12378&Mode=0",
+      "checked_on": "2026-12-26"
+    }
+  ]
+}

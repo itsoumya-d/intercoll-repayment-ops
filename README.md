@@ -58,7 +58,7 @@ Console.WriteLine($"Approved: {result.Approved}, Discount: {result.DiscountPerce
 
 ## Country Rule Packs
 
-Rules are stored as versioned JSON packs under `packs/<country>/rules.json` and pinned in `sources.lock.json` (`rules as of 2026-12-21`). New Zealand (`nz`) remains the default when `country` is omitted; passing an unknown or unsupported country code fails with an explicit error instead of falling back silently.
+Rules are stored as versioned JSON packs under `packs/<country>/rules.json` and pinned in `sources.lock.json` (`rules as of 2026-12-26`). New Zealand (`nz`) remains the default when `country` is omitted; passing an unknown or unsupported country code fails with an explicit error instead of falling back silently. Not legal or tax advice - check the official source.
 
 | Country | Code | Currency | Rules covered |
 |---|---|---|---|
@@ -66,6 +66,7 @@ Rules are stored as versioned JSON packs under `packs/<country>/rules.json` and 
 | United States | `us` | USD | Federal CCPA Title III weekly disposable-earnings cap (`25%` / `30 x $7.25`), CFPB Regulation F 7-day call cooldown, 30-day validation period, dispute collection pause |
 | Singapore | `sg` | SGD | MAS Credit Limit Management Measure (6x trigger / 12x cap of monthly income), MAS industry borrowing limit (12x annual income), surplus affordability shares (repo policy, same structure as the NZ pack) |
 | United Kingdom | `gb` | GBP | DWP Direct Earnings Attachment Table A standard weekly deduction bands + 60% protected earnings floor, Debt Respite Scheme (60-day standard Breathing Space), FCA CONC 7.14.1R dispute pause, DRO eligibility thresholds (`< £50,000`, `< £75/month`, `12 months`) |
+| India | `in` | INR | RBI microfinance household income cap (`INR 3,00,000`), `50%` maximum repayment-to-income obligation cap, `8:00 a.m.–7:00 p.m.` IST recovery-agent calling window |
 
 ### Runnable Example (`us`)
 
@@ -94,7 +95,17 @@ var weeklyDeaCap = svc.AffordableAmount(gbAccount, country: "gb"); // 78.00 (15%
 var breathing = svc.ApplyBreathingSpace(gbAccount, DateOnly.FromDateTime(DateTime.UtcNow), 60, country: "gb");
 ```
 
+### Runnable Example (`in`)
+
+```csharp
+var svc = new RepaymentService();
+var inAccount = new DebtAccount("IN-1", "Example", 10000m, 2000m, 6000m, 2000m, HardshipStatus.None);
+var weeklyInCap = svc.AffordableAmount(inAccount, country: "in"); // 2000.00 (50% of 4000 surplus)
+```
+
 ### Not covered yet
+
+- India: RBI's `BS_ViewMasDirections.aspx?id=12256` page displays a withdrawal banner (`Withdrawn04122025.jpg`) as of `2026-12-26`; verify the successor consolidated RBI direction before production use. Statutory breathing-space windows, write-off thresholds, court garnishment limits, and state-level moneylending statutes are omitted (`ApplyBreathingSpace` and `IsWriteOffEligible` throw `NotSupportedException` for `country: "in"`).
 
 - UK committee write-off thresholds are omitted (`packs/gb/rules.json` defines DRO statutory eligibility under `gb-dro-eligibility` rather than an invented internal write-off limit; calling `IsWriteOffEligible` with `country: "gb"` throws `NotSupportedException`).
 - UK DEA Higher Rate (Table B), daily/monthly frequency tables, and multiple concurrent attachment-of-earnings priority rules (only Table A standard weekly net-earnings bands are implemented here; `account.WeeklyIncome` is treated as weekly net earnings in GBP, and `EssentialSpend` is not deducted under DEA).
