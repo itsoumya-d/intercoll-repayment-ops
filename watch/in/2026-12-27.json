@@ -1,0 +1,18 @@
+{
+  "changes": [
+    {
+      "changed_lines": [
+        "-Links",
+        "+Links :",
+        "-(652 kb)",
+        "+(652 KB)"
+      ],
+      "id": "in-recovery-call-hours",
+      "new_hash": "6174b58bae2ca55c2b7f4bef2166f3c654e43536634ca285ea27db3edebc6292",
+      "old_hash": "03f825cff75454bf775cab301cefc52d39829848508b719d15291776ea2c59ce",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12378&Mode=0"
+    }
+  ],
+  "checked_on": "2026-12-27",
+  "country": "in"
+}
