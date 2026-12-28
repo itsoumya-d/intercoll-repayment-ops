@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "changed_lines": [
+        "-0.9f51c317.1798375665.b0677caf",
+        "+0.ecd11102.1798472869.e10b3189"
+      ],
+      "id": "sg-affordability-cap",
+      "new_hash": "81a950f9b3bae06fa0fc58370261814fd9c829f85b6774175e8b8d49dbf0fe7f",
+      "old_hash": "6afea9849080c1b7fbd30036d5c3aabf6d1f580ca2330d8666abcc240aefeddc",
+      "url": "https://www.mas.gov.sg/news/media-releases/2017/new-measure-to-help-individuals-manage-unsecured-debts"
+    },
+    {
+      "changed_lines": [
+        "-0.a551c317.1798375665.5f1a4d55",
+        "+0.f0d11102.1798472869.e7277c26"
+      ],
+      "id": "sg-unsecured-debt-cap",
+      "new_hash": "a1f8a1edfff6683a188fa4623561757b214d39075c1c275d75f262210ae4ea37",
+      "old_hash": "dcbb847f720ddb79779226441d6ef7abd2a809ba59efc5fc10750d2ad816624f",
+      "url": "https://www.mas.gov.sg/news/media-releases/2017/new-measure-to-help-individuals-manage-unsecured-debts"
+    },
+    {
+      "changed_lines": [
+        "-0.9f51c317.1798375666.b067838e",
+        "+0.ecd11102.1798472870.e10b4420"
+      ],
+      "id": "sg-industry-borrowing-limit",
+      "new_hash": "cc6d900ed138de585c8064ffa5ab7fcf0a950401a7689f72530f0473d8dbe59c",
+      "old_hash": "74223a4424d5138224bfa92f17e7eb763bb16a739f68ac3e5a18be56e80b0add",
+      "url": "https://www.mas.gov.sg/news/media-releases/2017/new-measure-to-help-individuals-manage-unsecured-debts"
+    }
+  ],
+  "checked_on": "2026-12-28",
+  "country": "sg"
+}
