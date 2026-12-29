@@ -1,0 +1,26 @@
+{
+  "changes": [
+    {
+      "changed_lines": [
+        "-Website last updated date: Dec 28, 2026",
+        "+Website last updated date: Dec 29, 2026"
+      ],
+      "id": "in-microfinance-household-cap",
+      "new_hash": "c487925f310bc8eefa8cdfa17754cee1ab87ebdb8650e7e81b99d5b562ed3259",
+      "old_hash": "f43183ae6cb6636187ef38f073f00726b3aeb5ff82b04eba73c24f152b8d40a1",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12256"
+    },
+    {
+      "changed_lines": [
+        "-Website last updated date: Dec 28, 2026",
+        "+Website last updated date: Dec 29, 2026"
+      ],
+      "id": "in-recovery-call-hours",
+      "new_hash": "b3b311bdcc43dc0750f2c29ba6308871d50c32fe81680450936b093faaaa91fa",
+      "old_hash": "814fc8f9910aeaabb3a010ac2955af6018142e0f0607fa107450873f5d001fb8",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12378&Mode=0"
+    }
+  ],
+  "checked_on": "2026-12-29",
+  "country": "in"
+}
