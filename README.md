@@ -173,3 +173,27 @@ Measured across 100 seeded billing events (including duplicate idempotency-key r
 
 ### Limits
 - In-memory and JSON-file reconciliation engine; does not call external payment gateways or persist postings to PostgreSQL directly.
+
+## Verify-and-Repair Loop (`VerifyRepairService`)
+
+After this, repayment operations engineers can score `RepaymentPlan` outputs against a data-driven rubric (`rubric.json`), mechanically repair deterministic defects in at most 3 rounds with a JSONL ledger (`RepairLedgerEntry`), and escalate non-mechanical faults (`Disputed`, `BreathingSpace`, blank `AccountId`) for human review with one command:
+
+```bash
+dotnet test --no-restore --filter VerifyRepairServiceTests
+```
+
+### Rubric (`rubric.json`, pass >= 85, max 3 rounds)
+
+| Check ID | Weight | Threshold | Kind | Repair rule |
+| --- | ---: | ---: | --- | --- |
+| `required_fields` | 20 | 1.0 | `mechanical` | Trim `AccountId`/`Rationale`, fill default rationale; blank `AccountId` escalates to human |
+| `instalment_math` | 25 | 1.0 | `mechanical` | Recompute `TotalRepayable = ScheduledPayment * Instalments` when drifted |
+| `date_order` | 15 | 1.0 | `mechanical` | Recompute `FinalPayment` from `FirstPayment` + `Frequency` + `Instalments` |
+| `affordability_bounds` | 20 | 1.0 | `mechanical` | Clamp `Instalments >= 1` and `ScheduledPayment` within `(0, Balance]` |
+| `compliance_hold` | 20 | 1.0 | `human` | `Disputed` or `BreathingSpace` accounts are reported and never silently modified |
+
+### Before / After Example (`BrokenPlan_RepairsToPassAndWritesJsonlLedger`)
+
+- Before: score **`30.0 / 100`** (`passed: false` — untrimmed `AccountId`, blank `Rationale`, `Instalments=0`, `ScheduledPayment=1500` > `Balance=1200`, `TotalRepayable=999`, `FinalPayment < FirstPayment`).
+- After: score **`100.0 / 100`** (`passed: true`, JSONL ledger written with `scoreBefore -> scoreAfter`, `7 / 7` tests passing in `169 ms`).
+- Limits: evaluates in-memory `RepaymentPlan` records against `rubric.json`; does not execute live payment reversals or auto-clear disputed accounts.
