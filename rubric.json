@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "passScore": 85,
+  "maxRounds": 3,
+  "checks": [
+    {
+      "id": "required_fields",
+      "weight": 20,
+      "threshold": 1.0,
+      "kind": "mechanical",
+      "description": "AccountId and Rationale are trimmed and non-empty; blank Rationale gets a default, blank AccountId is escalated to a human."
+    },
+    {
+      "id": "instalment_math",
+      "weight": 25,
+      "threshold": 1.0,
+      "kind": "mechanical",
+      "description": "TotalRepayable equals ScheduledPayment * Instalments; recomputed when drifted."
+    },
+    {
+      "id": "date_order",
+      "weight": 15,
+      "threshold": 1.0,
+      "kind": "mechanical",
+      "description": "FinalPayment matches FirstPayment plus (Instalments - 1) frequency intervals and is never before FirstPayment."
+    },
+    {
+      "id": "affordability_bounds",
+      "weight": 20,
+      "threshold": 1.0,
+      "kind": "mechanical",
+      "description": "Instalments >= 1 and ScheduledPayment is strictly positive and does not exceed account Balance when provided."
+    },
+    {
+      "id": "compliance_hold",
+      "weight": 20,
+      "threshold": 1.0,
+      "kind": "human",
+      "description": "Disputed or BreathingSpace accounts require human review and are never silently repaired or approved."
+    }
+  ]
+}
