@@ -197,3 +197,8 @@ dotnet test --no-restore --filter VerifyRepairServiceTests
 - Before: score **`30.0 / 100`** (`passed: false` — untrimmed `AccountId`, blank `Rationale`, `Instalments=0`, `ScheduledPayment=1500` > `Balance=1200`, `TotalRepayable=999`, `FinalPayment < FirstPayment`).
 - After: score **`100.0 / 100`** (`passed: true`, JSONL ledger written with `scoreBefore -> scoreAfter`, `7 / 7` tests passing in `169 ms`).
 - Limits: evaluates in-memory `RepaymentPlan` records against `rubric.json`; does not execute live payment reversals or auto-clear disputed accounts.
+
+## Integration with `surface-karya`
+
+Together, [`surface-karya`](https://github.com/itsoumya-d/surface-karya) and `intercoll-repayment-ops` gate repayment-plan approval UI cards against this repo's public country rule packs (`packs/<country>/rules.json`) for affordability caps, contact-hour windows, and dispute/breathing-space holds (`4/10` baseline -> `10/10` matched, `100/100` card score).
+Run from `surface-karya`: `python3 integrations/intercoll-repayment-ops/run_example.py --ops-dir ../intercoll-repayment-ops`.
