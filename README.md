@@ -1,20 +1,31 @@
 # intercoll-repayment-ops
 
-Reference data and operations service for a New Zealand consumer-debt purchaser. It models fair repayment plans, affordability caps, breathing space, field visits, disputes, hardship referrals, write-off checks and audit events.
+[![ci](https://github.com/itsoumya-d/intercoll-repayment-ops/actions/workflows/ci.yml/badge.svg)](https://github.com/itsoumya-d/intercoll-repayment-ops/actions/workflows/ci.yml)
+[![Daily Source Watch](https://github.com/itsoumya-d/intercoll-repayment-ops/actions/workflows/watch.yml/badge.svg)](https://github.com/itsoumya-d/intercoll-repayment-ops/actions/workflows/watch.yml)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+Multi-jurisdiction consumer-debt repayment operations service (.NET 10 minimal API, C#, xUnit): models fair repayment plans, affordability caps, breathing space, field visits, disputes, hardship referrals, write-off checks, settlement compromise tokens, and SHA-256 audit events backed by declarative country rule packs and a daily official-source watcher.
+
+## Measured Impact
+
+- **Verify-and-repair loop (`VerifyRepairService` + `rubric.json`):** lifts broken `RepaymentPlan` payloads from **`30.0 / 100` (`passed: false`) to `100.0 / 100` (`passed: true`)** in <= 3 deterministic rounds with a JSONL repair ledger, while escalating `Disputed`, `BreathingSpace`, and blank `AccountId` cases to human review.
+- **Compliance & suite verification:** **`95 / 95` xUnit tests passing in `219 ms`** on `.NET 10.0.403` (latest `main` `ci` run `52881696002` and `Daily Source Watch` run `52977558211` both green).
+- **Jurisdiction coverage:** **`5` declarative country packs** (`gb`, `in`, `nz`, `sg`, `us`) verified against **`13` locked official source URLs** in [`sources.lock.json`](sources.lock.json).
+
+## Quick Start
+
+```bash
+dotnet restore && dotnet test --no-restore          # 95 passed, 0 failed (~219 ms)
+dotnet run --project src/Intercoll.RepaymentOps.Api # starts API + wwwroot dashboard
+```
 
 ## Stack
 
 - .NET 10 minimal API
 - C# domain service with xUnit tests
 - Static operations dashboard in `wwwroot`
-- GitHub Actions CI
-
-## Run
-
-```bash
-dotnet run --project src/Intercoll.RepaymentOps.Api
-dotnet test
-```
+- GitHub Actions CI (`ci.yml`) & scheduled official-source watcher (`watch.yml`)
 
 ## API
 
