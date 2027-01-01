@@ -213,3 +213,23 @@ dotnet test --no-restore --filter VerifyRepairServiceTests
 
 Together, [`surface-karya`](https://github.com/itsoumya-d/surface-karya) and `intercoll-repayment-ops` gate repayment-plan approval UI cards against this repo's public country rule packs (`packs/<country>/rules.json`) for affordability caps, contact-hour windows, and dispute/breathing-space holds (`4/10` baseline -> `10/10` matched, `100/100` card score).
 Run from `surface-karya`: `python3 integrations/intercoll-repayment-ops/run_example.py --ops-dir ../intercoll-repayment-ops`.
+
+## Rule Distillation from Observed Decisions (`RuleDistillationService`)
+
+Infers tighter country-pack rule overrides from observed historical plan decisions (`Approved` / `Rejected`), emits a SHA-256 `PatchDigest` and structured `Escalations`, and applies overrides onto an immutable `CountryRulePack` clone without mutating the source pack or weakening statutory dispute holds (`blockPlanOnDispute`, `pauseCollectionOnDispute`).
+
+```bash
+dotnet test --no-restore --filter RuleDistillationServiceTests
+```
+
+```csharp
+var svc = new RuleDistillationService();
+var report = svc.DistillFromDirectory("packs", "nz", observations);
+var patched = svc.ApplyPatch(basePack, report); // immutable clone, idempotent
+```
+
+Measured on the 6-case mixed affordability + breathing-space fixture (`DistillOverrides_InfersTighterRules_AndMatchesObservedOutcomes`): **`3 / 6` matched before -> `6 / 6` matched after** (`7 / 7` xUnit tests passing).
+
+### Limits
+- Infers `standardSurplusShare`, `hardshipSurplusShare`, and breathing-space `maxDays` strictly downward from the base pack; relaxations and dispute-hold overrides are escalated for human review instead of applied automatically.
+- Banded tax/DEA tables (such as `gb_dea_standard_weekly`) are not inferred yet; only scalar surplus-share packs are adjusted automatically.
